@@ -116,6 +116,12 @@
     <Compile Include="ServicePhoto.cs">
       <DependentUpon>MazinaModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="sp_helpdiagramdefinition_Result.cs">
+      <DependentUpon>MazinaModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="sp_helpdiagrams_Result.cs">
+      <DependentUpon>MazinaModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="sysdiagrams.cs">
       <DependentUpon>MazinaModel.tt</DependentUpon>
     </Compile>
@@ -201,6 +207,8 @@
     <Resource Include="Услуги автосервиса\Шиномонтаж.jpg" />
     <Resource Include="Услуги автосервиса\Электрика.png" />
     <Resource Include="images\picture.png" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="MazinaModel.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>MazinaModel.edmx</DependentUpon>
@@ -212,6 +220,5 @@
       <LastGenOutput>MazinaModel.cs</LastGenOutput>
     </Content>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

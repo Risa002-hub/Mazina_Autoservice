@@ -21,29 +21,26 @@ namespace Mazina_Autoservice
     /// 
     public partial class ServicePage : Page
     {
-        // GLOBALNIE PEREMENNIE
-
-        int CountRecords;// ZAPISI V TABLICE KOLICHESTVO
-        int CountPage;// VSEGO STRANIC
-        int CurrentPage = 0;//TEKUSHAYA STRANICA
-        List<Service> CurrentPageList = new List<Service>();
-        List<Service> TableList;
         public ServicePage()
         {
             InitializeComponent();
-
             var currentServices = Мазина_АвтосервисEntities.GetContext().Service.ToList();
             ServiceListView.ItemsSource = currentServices;
-
             ComboType.SelectedIndex = 0;
-
             UpdateServices();
         }
+        int CountRecords;
+        int CountPage;
+        int CurrentPage = 0;
+
+        List<Service> CurrentPageList = new List<Service>();
+        List<Service> TableList;
+
         private void TBoxSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             UpdateServices();
         }
-        private void ComboType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ComboType_SelectionChanged(object sender, SelectedCellsChangedEventArgs e)
         {
             UpdateServices();
         }
@@ -55,16 +52,109 @@ namespace Mazina_Autoservice
         {
             UpdateServices();
         }
+        private void UpdateServices()
+        {
+            var currentServices = Мазина_АвтосервисEntities.GetContext().Service.ToList();
+            if (ComboType.SelectedIndex == 0)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 0 && Convert.ToInt32(p.DiscountInt) <= 100)).ToList();
+            }
+            if (ComboType.SelectedIndex == 1)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 0 && Convert.ToInt32(p.DiscountInt) < 5)).ToList();
+
+            }
+
+            if (ComboType.SelectedIndex == 2)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 5 && Convert.ToInt32(p.DiscountInt) < 15)).ToList();
+            }
+            if (ComboType.SelectedIndex == 3)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 15 && Convert.ToInt32(p.DiscountInt) < 30)).ToList();
+            }
+            if (ComboType.SelectedIndex == 4)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 30 && Convert.ToInt32(p.DiscountInt) < 70)).ToList();
+            }
+            if (ComboType.SelectedIndex == 5)
+            {
+                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 70 && Convert.ToInt32(p.DiscountInt) < 100)).ToList();
+            }
+            currentServices = currentServices.Where(p => p.Title.ToLower().Contains(TBoxSearch.Text.ToLower())).ToList();
+
+            ServiceListView.ItemsSource = currentServices.ToList();
+
+            if (RButtonDown.IsChecked.Value)
+            {
+                currentServices = currentServices.OrderByDescending(p => p.Cost).ToList();
+
+            }
+
+            if (RButtonUp.IsChecked.Value)
+            {
+                currentServices = currentServices.OrderBy(p => p.Cost).ToList();
+            }
+            ServiceListView.ItemsSource = currentServices;
+            TableList = currentServices;
+            ChangePage(0, 0);
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            Manager.MainFrame.Navigate(new AddEditPage(null));
+        }
 
 
- 
-        private void ChangePage(int direction, int? selectedPage)
+
+        private void ComboType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateServices();
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
 
+            var currentService = (sender as Button).DataContext as Service;
+            var currentClientServices = Мазина_АвтосервисEntities.GetContext().ClientService.ToList();
+            currentClientServices = currentClientServices.Where(p => p.ServiceID == currentService.ID).ToList();
 
+            if (currentClientServices.Count != 0)
+                MessageBox.Show("Невозможно выполнить удаление, так как существуют записи на эту услугу");
+            else
+            {
+                if (MessageBox.Show("Вы точно хотите выполнить удаление?", "Внимание!",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    try
+                    {
+                        Мазина_АвтосервисEntities.GetContext().Service.Remove(currentService);
+                        Мазина_АвтосервисEntities.GetContext().SaveChanges();
+                        ServiceListView.ItemsSource = Мазина_АвтосервисEntities.GetContext().Service.ToList();
+                        UpdateServices();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message.ToString());
+                    }
+                }
+            }
+        }
+
+        private void LeftDirButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangePage(1, null);
+        }
+
+        private void RightDirButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangePage(2, null);
+        }
+
+        private void ChangePage(int direction, int? selectedPage)
+        {
             CurrentPageList.Clear();
             CountRecords = TableList.Count;
-
             if (CountRecords % 10 > 0)
             {
                 CountPage = CountRecords / 10 + 1;
@@ -74,9 +164,7 @@ namespace Mazina_Autoservice
                 CountPage = CountRecords / 10;
             }
             Boolean Ifupdate = true;
-
             int min;
-
             if (selectedPage.HasValue)
             {
                 if (selectedPage >= 0 && selectedPage <= CountPage)
@@ -124,7 +212,6 @@ namespace Mazina_Autoservice
                         }
                         break;
                 }
-
             }
             if (Ifupdate)
             {
@@ -134,128 +221,41 @@ namespace Mazina_Autoservice
                     PageListBox.Items.Add(i);
                 }
                 PageListBox.SelectedIndex = CurrentPage;
-
-                min= CurrentPage *10+10 < CountRecords ? CurrentPage * 10 + 10 : CountRecords;
+                min = CurrentPage * 10 + 10 < CountRecords ? CurrentPage * 10 + 10 : CountRecords;
                 TBCount.Text = min.ToString();
                 TBAllRecords.Text = " из " + CountRecords.ToString();
-
                 ServiceListView.ItemsSource = CurrentPageList;
-
                 ServiceListView.Items.Refresh();
             }
-        }
-        
-        private void UpdateServices()
-        {
-            var currentServices = Мазина_АвтосервисEntities.GetContext().Service.ToList();
-            if(ComboType.SelectedIndex==0)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) >= 0 && Convert.ToInt32(p.DiscountInt) <= 100)).ToList();
-            }
-            if (ComboType.SelectedIndex == 1)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) > 0 && Convert.ToInt32(p.DiscountInt) <= 5)).ToList();
-            }
-            if (ComboType.SelectedIndex == 2)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) > 5 && Convert.ToInt32(p.DiscountInt) <= 15)).ToList();
-            }
-            if (ComboType.SelectedIndex == 3)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) > 15 && Convert.ToInt32(p.DiscountInt) <= 30)).ToList();
-            }
-            if (ComboType.SelectedIndex == 4)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) > 30 && Convert.ToInt32(p.DiscountInt) <= 70)).ToList();
-            }
-            if (ComboType.SelectedIndex == 5)
-            {
-                currentServices = currentServices.Where(p => (Convert.ToInt32(p.DiscountInt) > 70 && Convert.ToInt32(p.DiscountInt) <= 100)).ToList();
-            }
-            currentServices = currentServices.Where(p => p.Title.ToLower().Contains(TBoxSearch.Text.ToLower())).ToList();
-            ServiceListView.ItemsSource = currentServices.ToList();
-            if(RButtonDown.IsChecked.Value)
-            {
-                currentServices = currentServices.OrderByDescending(p => p.Cost).ToList();
-            }
-            if (RButtonDown.IsChecked.Value)
-            {
-                currentServices = currentServices.OrderBy(p => p.Cost).ToList();
-            }
-            ServiceListView.ItemsSource = currentServices;
-            TableList = currentServices;
-            ChangePage(0, 0);
-        }
 
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
-        {
-            //Забираем сервис для которого нажата кнопка Удалить
-            var currentService = (sender as Button).DataContext as Service;
-
-            // проверка на возможность удаления
-            var currentClientServices = Мазина_АвтосервисEntities.GetContext().ClientService.ToList();
-            currentClientServices = currentClientServices.Where(p => p.ServiceID == currentService.ID).ToList();
-
-            if (currentClientServices.Count != 0)//проверка на отсутсвтие записей клиентов 
-            {
-                MessageBox.Show("Невозможно выполнить удаление, так как существуют записи на эту услугу");
-            }
-            else
-            {
-                if (MessageBox.Show("Вы точно хоите выполнить удаление? ", "Внимание! ", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                {
-                    try
-                    {
-                        Мазина_АвтосервисEntities.GetContext().Service.Remove(currentService);
-                        Мазина_АвтосервисEntities.GetContext().SaveChanges();
-                        //выполним в листвью измененную таблицу Сервис
-                        ServiceListView.ItemsSource = Мазина_АвтосервисEntities.GetContext().Service.ToList();
-                        //что б применились фильтры и поиска если они были на форме изначально
-                        UpdateServices();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(ex.Message.ToString());
-                    }
-                }
-            }
         }
 
         private void PageListBox_MouseUp(object sender, MouseButtonEventArgs e)
         {
             ChangePage(0, Convert.ToInt32(PageListBox.SelectedItem.ToString()) - 1);
-        }
 
-        private void LeftDirButton_Click(object sender, RoutedEventArgs e)
-        {
-            ChangePage(1, null);
-        }
-
-        private void RightDirButton_Click(object sender, RoutedEventArgs e)
-        {
-            ChangePage(2, null);
         }
 
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
-            // открыть окно редактирования/добавления услуг
             Manager.MainFrame.Navigate(new AddEditPage(null));
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
-            // открыть окно редакта\добав услуг
             Manager.MainFrame.Navigate(new AddEditPage((sender as Button).DataContext as Service));
-            
         }
 
         private void Page_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            if(Visibility == Visibility.Visible)
+            if (Visibility == Visibility.Visible)
             {
                 Мазина_АвтосервисEntities.GetContext().ChangeTracker.Entries().ToList().ForEach(p => p.Reload());
                 ServiceListView.ItemsSource = Мазина_АвтосервисEntities.GetContext().Service.ToList();
             }
         }
+
+       
     }
+
 }
