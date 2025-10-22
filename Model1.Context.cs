@@ -18,6 +18,7 @@ namespace Mazina_Autoservice
     public partial class Мазина_АвтосервисEntities : DbContext
     {
         private static Мазина_АвтосервисEntities _context;
+
         public static Мазина_АвтосервисEntities GetContext()
         {
             if (_context == null)
@@ -26,9 +27,11 @@ namespace Mazina_Autoservice
             return _context;
         }
 
+
         public Мазина_АвтосервисEntities()
             : base("name=Мазина_АвтосервисEntities")
         {
+            
         }
     
         protected override void OnModelCreating(DbModelBuilder modelBuilder)

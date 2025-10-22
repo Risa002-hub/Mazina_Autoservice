@@ -35,32 +35,54 @@ namespace Mazina_Autoservice
      {   
          StringBuilder errors = new StringBuilder();   
          if (string.IsNullOrWhiteSpace(_currentService.Title))   
-             errors.AppendLine("Укажите название услуги");   
+             errors.AppendLine("Укажите название услуги");  
+         
          if(_currentService.Cost == 0)   
              errors.AppendLine("Укажите стоймость услуги");   
+
          if (_currentService.DiscountInt < 0 && _currentService.DiscountInt >= 100)   
              errors.AppendLine("Укажите скидку для услуги");   
-         if (string.IsNullOrWhiteSpace(_currentService.Duration))   
-             errors.AppendLine("Укажите длительность услуги");   
+
+         if (_currentService.Duration >240 || _currentService.Duration<0)
+             errors.AppendLine("Длительность услуги должна быть от 0 до 240 минут!!!");   
+
          if (errors.Length > 0)   
          {   
              MessageBox.Show(errors.ToString());   
              return;   
-         }   
-         if(_currentService.ID == 0)   
-         {   
-             Мазина_АвтосервисEntities.GetContext().Service.Add(_currentService);   
-         }   
-         try   
-         {   
-             Мазина_АвтосервисEntities.GetContext().SaveChanges();   
-             MessageBox.Show("информация сохранена");   
-             Manager.MainFrame.GoBack();   
-         }   
-         catch (Exception ex)    
-         {   
-             MessageBox.Show(ex.Message.ToString());   
-         }   
-     }   
- }
+         }
+            var allServices = Мазина_АвтосервисEntities.GetContext().Service.ToList();
+            allServices = allServices.Where(p => p.Title == _currentService.Title).ToList();
+
+            var context = Мазина_АвтосервисEntities.GetContext();
+
+            // Проверяем есть ли услуга с таким же названием и другим ID
+            bool duplicateExists = context.Service.Any(p => p.Title == _currentService.Title && p.ID != _currentService.ID);
+
+            if (duplicateExists)
+            {
+                MessageBox.Show("Такая услуга уже существует");
+                return; // Выходим из метода полностью
+            }
+
+            // Если дубликатов нет - продолжаем сохранение
+            if (_currentService.ID == 0)
+            {
+                context.Service.Add(_currentService);
+            }
+
+            try
+            {
+                context.SaveChanges();
+                MessageBox.Show("Информация сохранена");
+                Manager.MainFrame.GoBack();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+
+        }
+    }
 }
