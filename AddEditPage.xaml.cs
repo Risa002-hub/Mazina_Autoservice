@@ -29,28 +29,28 @@ namespace Mazina_Autoservice
              _currentService=SelectedService;   
 
          DataContext = _currentService;   
-     }   
+     }
 
-     private void SaveButton_Click(object sender, RoutedEventArgs e)   
-     {   
-         StringBuilder errors = new StringBuilder();   
-         if (string.IsNullOrWhiteSpace(_currentService.Title))   
-             errors.AppendLine("Укажите название услуги");  
-         
-         if(_currentService.Cost == 0)   
-             errors.AppendLine("Укажите стоймость услуги");   
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            StringBuilder errors = new StringBuilder();
+            if (string.IsNullOrWhiteSpace(_currentService.Title))
+                errors.AppendLine("Укажите название услуги");
 
-         if (_currentService.DiscountInt < 0 && _currentService.DiscountInt >= 100)   
-             errors.AppendLine("Укажите скидку для услуги");   
+            if (_currentService.Cost == 0)
+                errors.AppendLine("Укажите стоймость услуги");
 
-         if (_currentService.Duration >240 || _currentService.Duration<0)
-             errors.AppendLine("Длительность услуги должна быть от 0 до 240 минут!!!");   
+            if (_currentService.DiscountInt < 0 && _currentService.DiscountInt >= 100)
+                errors.AppendLine("Укажите скидку для услуги");
 
-         if (errors.Length > 0)   
-         {   
-             MessageBox.Show(errors.ToString());   
-             return;   
-         }
+            if (_currentService.Duration > 240 || _currentService.Duration < 0)
+                errors.AppendLine("Длительность услуги должна быть от 0 до 240 минут!!!");
+
+            if (errors.Length > 0)
+            {
+                MessageBox.Show(errors.ToString());
+                return;
+            }
             var allServices = Мазина_АвтосервисEntities.GetContext().Service.ToList();
             allServices = allServices.Where(p => p.Title == _currentService.Title).ToList();
 

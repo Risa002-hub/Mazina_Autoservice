@@ -21,7 +21,7 @@ namespace Mazina_Autoservice
     public partial class SignUpPage : Page
     {
         private Service _currentService = new Service();
-        public SignUpPage( Service SelectedService)
+        public SignUpPage(Service SelectedService)
         {
             InitializeComponent();
             if (SelectedService != null)
@@ -61,7 +61,7 @@ namespace Mazina_Autoservice
             if (TBStart.Text == "")
                 errors.AppendLine("Укажите время начала услуги");
 
-            if (errors.Length >0)
+            if (errors.Length > 0)
             {
                 MessageBox.Show(errors.ToString());
                 return;
@@ -86,7 +86,7 @@ namespace Mazina_Autoservice
                 Manager.MainFrame.GoBack();
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message.ToString());
             }
@@ -119,7 +119,7 @@ namespace Mazina_Autoservice
 
             // Добавляем проверки на часы и минуты
             if (startHour < 0 || startHour > 23 || startMinute < 0 || startMinute > 59)
-    {
+            {
                 TBEnd.Text = "Неверный формат времени (часы: 0-23, минуты: 0-59)";
                 return;
             }

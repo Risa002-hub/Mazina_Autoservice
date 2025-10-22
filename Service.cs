@@ -83,7 +83,7 @@ namespace Mazina_Autoservice
         {
             get
             {
-                if(Discount > 0)
+                if (Discount > 0)
                 {
                     return (SolidColorBrush)new BrushConverter().ConvertFromString("LightGreen");
                 }
