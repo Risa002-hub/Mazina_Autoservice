@@ -72,7 +72,7 @@
                             <TextBlock Text="{Binding OldCost}" Margin="5" FontSize="20" TextDecorations="Strikethrough"></TextBlock>
                             <TextBlock Text="{Binding NewCost}" Margin="5" FontSize="20"></TextBlock>
                             <TextBlock Text="рублей за " Margin="5" FontSize="20"></TextBlock>
-                            <TextBlock Text="{Binding DurationInt}" Margin="5" FontSize="20"></TextBlock>
+                            <TextBlock Text="{Binding Duration}" Margin="5" FontSize="20"></TextBlock>
                             <TextBlock Text="мин." Margin="5" FontSize="20"></TextBlock>
                         </StackPanel>
                         <TextBlock Text="{Binding DiscountInt, StringFormat=*скидка {0} % }" Opacity="{Binding DiscountInt}" Margin="5"  Grid.Column="1" Grid.Row="2" HorizontalAlignment="Left" FontSize="16"></TextBlock>
